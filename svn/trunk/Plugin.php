@@ -14,7 +14,7 @@ require_once PLUGIN_DIR_PATH(__FILE__) . 'Utils.php';
 
 class SlickEngagement_Plugin extends OptionsManager
 {
-    private const PLUGIN_VERSION = '3.0.3';
+    private const PLUGIN_VERSION = '3.0.4';
     private const DEFAULT_APP_SERVER = 'app.slickstream.com';
     private const CDN_SERVER = 'c.slickstream.com';
     private string $scriptClass = 'slickstream-script';
@@ -22,7 +22,7 @@ class SlickEngagement_Plugin extends OptionsManager
     private string $siteCode;
     private Utils $utils;
     private const CLIENT_CODE_BRANCH = 'main';
-    private const CLIENT_VERSION = '2.15.3'; // Selects the CDN build of embed-code.js only; the embedded cls-inject carries its own version in PageBootData.php
+    private const CLIENT_VERSION = '3.1.25'; // Selects the CDN build of embed-code.js only; the embedded cls-inject carries its own version in PageBootData.php
     public function __construct()
     {
         parent::__construct();
