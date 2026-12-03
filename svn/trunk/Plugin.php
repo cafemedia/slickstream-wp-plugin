@@ -205,7 +205,8 @@ class SlickEngagement_Plugin extends OptionsManager
         while ($parentCatId && count($used) < 8 && !in_array($parentCatId, $used)) {
             $parentCat = get_category($parentCatId);
 
-            // WordPress can keep the id of a deleted parent on a category, so a missing parent ends the chain
+            // A category can point to a parent that no longer exists (seen on a live site: imports and direct
+            // database edits skip core's reassignment), so a missing parent ends the chain
             if (!is_object($parentCat) || is_wp_error($parentCat)) {
                 break;
             }
