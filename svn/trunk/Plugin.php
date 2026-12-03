@@ -185,8 +185,9 @@ class SlickEngagement_Plugin extends OptionsManager
         $ldJsonCategoryElements = [];
         foreach ($categories as $category) {
             if (isset($category->slug) && $category->slug !== 'uncategorized') {
-                $this->addMeta('slick:category', $category->slug . ':' . $this->utils->removeSemicolons($category->name));
-                $ldJsonCategoryElements[] = $this->buildCategoryElement($category);
+                $categoryElement = $this->buildCategoryElement($category);
+                $this->addMeta('slick:category', $this->buildCategoryMetaContent($categoryElement));
+                $ldJsonCategoryElements[] = $categoryElement;
             }
         }
 
@@ -204,13 +205,12 @@ class SlickEngagement_Plugin extends OptionsManager
         while ($parentCatId && count($used) < 8 && !in_array($parentCatId, $used)) {
             $parentCat = get_category($parentCatId);
 
-            if ($parentCat instanceof \WPError || $parentCat === null) {
-                continue;
+            // WordPress can keep the id of a deleted parent on a category, so a missing parent ends the chain
+            if (!is_object($parentCat) || is_wp_error($parentCat)) {
+                break;
             }
 
-            if (is_object($parentCat) && isset($parentCat->slug) && $parentCat->slug !== 'uncategorized') {
-                $parentCat = (object) $parentCat; //To placate WPError warnings
-                $this->addMeta(';', $parentCat->slug . ':' . $this->utils->removeSemicolons($parentCat->name));
+            if (isset($parentCat->slug) && $parentCat->slug !== 'uncategorized') {
                 $ldJsonParents[] = (object)[
                     '@type' => 'CategoryParent',
                     '@id' => $parentCat->cat_ID,
@@ -219,12 +219,7 @@ class SlickEngagement_Plugin extends OptionsManager
                 ];
             }
             $used[] = $parentCatId;
-
-            if (!is_wp_error($parentCat)) {
-                $parentCatId = $parentCat->category_parent;
-            } else {
-                continue;
-            }
+            $parentCatId = $parentCat->category_parent;
         }
 
         return (object)[
@@ -234,6 +229,16 @@ class SlickEngagement_Plugin extends OptionsManager
             'name' => $this->utils->removeSemicolons($category->name),
             'parents' => $ldJsonParents
         ];
+    }
+
+    // The app server reads one slick:category tag per category: "slug:Name;parentSlug:Parent Name;..."
+    private function buildCategoryMetaContent(object $categoryElement): string
+    {
+        $parts = [$categoryElement->slug . ':' . $categoryElement->name];
+        foreach ($categoryElement->parents as $parent) {
+            $parts[] = $parent->slug . ':' . $parent->name;
+        }
+        return implode(';', $parts);
     }
 
     private function handleTags($post, &$ldJsonPost): void
